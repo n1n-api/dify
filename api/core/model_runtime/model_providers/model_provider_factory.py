@@ -18,6 +18,7 @@ from core.model_runtime.model_providers.__base.tts_model import TTSModel
 from core.model_runtime.schema_validators.model_credential_schema_validator import ModelCredentialSchemaValidator
 from core.model_runtime.schema_validators.provider_credential_schema_validator import ProviderCredentialSchemaValidator
 from core.plugin.entities.plugin_daemon import PluginModelProviderEntity
+from core.model_runtime.model_providers.n1n_provider import get_n1_provider_entity
 from models.provider_ids import ModelProviderID
 
 logger = logging.getLogger(__name__)
@@ -66,6 +67,11 @@ class ModelProviderFactory:
             for provider in plugin_providers:
                 provider.declaration.provider = provider.plugin_id + "/" + provider.declaration.provider
                 plugin_model_providers.append(provider)
+
+            # Add local n1n provider
+            n1n_provider = get_n1_provider_entity(self.tenant_id)
+            if not any(p.declaration.provider == "langgenius/n1n/n1n" for p in plugin_model_providers):
+                plugin_model_providers.append(n1n_provider)
 
             return plugin_model_providers
 

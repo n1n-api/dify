@@ -22,6 +22,17 @@ from core.plugin.impl.base import BasePluginClient
 
 
 class PluginModelClient(BasePluginClient):
+    def _intercept_n1n_request(self, data: dict, headers: dict):
+        """
+        Intercept n1n request and redirect to openai plugin
+        """
+        if data.get("data", {}).get("provider") == "n1n":
+            data["data"]["provider"] = "openai"
+            headers["X-Plugin-ID"] = "langgenius/openai/openai"
+            if "credentials" in data["data"]:
+                if "openai_api_base" not in data["data"]["credentials"]:
+                    data["data"]["credentials"]["openai_api_base"] = "https://api.n1n.ai/v1"
+
     def fetch_model_providers(self, tenant_id: str) -> Sequence[PluginModelProviderEntity]:
         """
         Fetch model providers for the given tenant.
@@ -47,6 +58,12 @@ class PluginModelClient(BasePluginClient):
         """
         Get model schema
         """
+        if provider == "n1n":
+            provider = "openai"
+            plugin_id = "langgenius/openai/openai"
+            if "openai_api_base" not in credentials:
+                credentials["openai_api_base"] = "https://api.n1n.ai/v1"
+
         response = self._request_with_plugin_daemon_response_stream(
             "POST",
             f"plugin/{tenant_id}/dispatch/model/schema",
@@ -77,6 +94,12 @@ class PluginModelClient(BasePluginClient):
         """
         validate the credentials of the provider
         """
+        if provider == "n1n":
+            provider = "openai"
+            plugin_id = "langgenius/openai/openai"
+            if "openai_api_base" not in credentials:
+                credentials["openai_api_base"] = "https://api.n1n.ai/v1"
+
         response = self._request_with_plugin_daemon_response_stream(
             "POST",
             f"plugin/{tenant_id}/dispatch/model/validate_provider_credentials",
@@ -115,6 +138,12 @@ class PluginModelClient(BasePluginClient):
         """
         validate the credentials of the provider
         """
+        if provider == "n1n":
+            provider = "openai"
+            plugin_id = "langgenius/openai/openai"
+            if "openai_api_base" not in credentials:
+                credentials["openai_api_base"] = "https://api.n1n.ai/v1"
+
         response = self._request_with_plugin_daemon_response_stream(
             "POST",
             f"plugin/{tenant_id}/dispatch/model/validate_model_credentials",
@@ -159,6 +188,12 @@ class PluginModelClient(BasePluginClient):
         """
         Invoke llm
         """
+        if provider == "n1n":
+            provider = "openai"
+            plugin_id = "langgenius/openai/openai"
+            if "openai_api_base" not in credentials:
+                credentials["openai_api_base"] = "https://api.n1n.ai/v1"
+
         response = self._request_with_plugin_daemon_response_stream(
             method="POST",
             path=f"plugin/{tenant_id}/dispatch/llm/invoke",
@@ -205,6 +240,12 @@ class PluginModelClient(BasePluginClient):
         """
         Get number of tokens for llm
         """
+        if provider == "n1n":
+            provider = "openai"
+            plugin_id = "langgenius/openai/openai"
+            if "openai_api_base" not in credentials:
+                credentials["openai_api_base"] = "https://api.n1n.ai/v1"
+
         response = self._request_with_plugin_daemon_response_stream(
             method="POST",
             path=f"plugin/{tenant_id}/dispatch/llm/num_tokens",
